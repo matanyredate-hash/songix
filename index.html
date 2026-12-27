@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b36"><title>SONGIX — מוזיקה במקום אחד</title>
+<style>
+:root{color-scheme:light;--navy:#101b36;--blue:#315bea;--line:#e1e6f2;--muted:#69748c}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#17213a;font-family:Arial,Helvetica,sans-serif}
+header{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px)}
+.brand{font-size:28px;font-weight:800;letter-spacing:-1px;direction:ltr}.brand em{font-style:normal;color:#91aaff}
+nav{color:#dce3f4;font-size:14px}.hero{background:linear-gradient(115deg,#101b36,#172c58);color:#fff;padding:52px 20px 82px;text-align:center}
+h1{font-size:40px;margin:0 0 12px}.hero p{font-size:18px;color:#c5cee1;margin:0}
+main{max-width:1000px;margin:-42px auto 60px;padding:0 20px;position:relative}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px #14264a12;overflow:hidden;margin-bottom:18px}
+.search{display:flex;gap:10px;padding:22px}.search input,.urlbox input{flex:1;min-width:0;border:1px solid #d7deec;border-radius:11px;padding:14px 16px;font-size:16px;outline:none}.search input:focus,.urlbox input:focus{border-color:var(--blue)}
+button{border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:0 24px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.results{padding:0 22px 18px}.status{color:var(--muted);padding:4px 0 14px;font-size:14px}.song{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.song img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#edf0f6}.songinfo{flex:1;min-width:0}.songtitle{font-weight:700;margin-bottom:6px}.channel{font-size:13px;color:var(--muted)}.play{padding:10px 17px}
+.player{padding:20px}.player h2,.download h2{font-size:18px;margin:0 0 14px}.frame{position:relative;width:100%;aspect-ratio:16/9;background:#101b36;border-radius:12px;overflow:hidden}.frame iframe{width:100%;height:100%;border:0}
+.download{padding:22px}.download p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px}.urlbox{display:flex;gap:10px}.urlbox button{min-height:48px}.note{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){h1{font-size:31px}.search,.urlbox{flex-direction:column}.search button,.urlbox button{height:48px}.song img{width:88px}.play{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SONG<em>IX</em></div><nav>חיפוש · ניגון · הורדה</nav></header>
+<section class="hero"><h1>כל המוזיקה במקום אחד</h1><p>מחפשים שיר, בוחרים תוצאה ומאזינים</p></section>
+<main>
+<section class="panel">
+<form class="search" id="searchForm"><input id="query" type="search" placeholder="שם השיר או האמן..." autocomplete="off" required><button id="searchButton">חיפוש</button></form>
+<div class="results"><div class="status" id="status" aria-live="polite">אפשר להתחיל לחפש שיר או אמן</div><div id="results"></div></div>
+</section>
+<section class="panel player"><h2 id="playingTitle">נגן</h2><div class="frame"><iframe id="player" title="נגן YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen src="about:blank"></iframe></div></section>
+<section class="panel download">
+<h2>הורדת קובץ שמע</h2>
+<p>אפשר לשמור כאן קובץ שמע שיש לך הרשאה להוריד, באמצעות קישור ישיר לקובץ MP3 או לקובץ שמע אחר.</p>
+<form class="urlbox" id="downloadForm"><input id="downloadUrl" type="url" placeholder="קישור ישיר לקובץ שמע" required><button>פתיחת קובץ להורדה</button></form>
+<div class="note">ההורדה תלויה בכך שהקישור מפנה ישירות לקובץ וששרת המקור מאפשר הורדה.</div>
+</section>
+</main>
+<script>
+const form=document.getElementById('searchForm'), query=document.getElementById('query'), statusEl=document.getElementById('status'), results=document.getElementById('results'), searchButton=document.getElementById('searchButton'), player=document.getElementById('player'), playingTitle=document.getElementById('playingTitle');
+function play(item){playingTitle.textContent=item.title;player.src='https://www.youtube.com/embed/'+encodeURIComponent(item.id)+'?autoplay=1&rel=0';window.scrollTo({top:document.querySelector('.player').offsetTop-20,behavior:'smooth'});}
+function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+form.addEventListener('submit',async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;searchButton.disabled=true;statusEl.textContent='מחפש...';results.replaceChildren();try{const response=await fetch('/api/search?q='+encodeURIComponent(q));const data=await response.json();if(!response.ok)throw new Error(data.error||'החיפוש נכשל');if(!data.items?.length){statusEl.textContent='לא נמצאו תוצאות';return;}statusEl.textContent='נמצאו '+data.items.length+' תוצאות';for(const item of data.items){const row=document.createElement('button');row.type='button';row.className='song';row.style.cssText='width:100%;text-align:right;background:white;color:inherit;border-radius:0;padding:12px 0';row.innerHTML='<img src="'+safeText(item.thumbnail)+'" alt=""><span class="songinfo"><span class="songtitle">'+safeText(item.title)+'</span><span class="channel">'+safeText(item.channelTitle)+'</span></span><span class="play">נגן</span>';row.addEventListener('click',()=>play(item));results.appendChild(row);}}catch(err){statusEl.textContent=err.message||'אירעה שגיאה בחיפוש';}finally{searchButton.disabled=false;}});
+document.getElementById('downloadForm').addEventListener('submit',e=>{e.preventDefault();const raw=document.getElementById('downloadUrl').value.trim();let url;try{url=new URL(raw);}catch{return;}if(!['https:','http:'].includes(url.protocol)){return;}const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.download='';document.body.appendChild(a);a.click();a.remove();});
+</script>
+</body></html>
