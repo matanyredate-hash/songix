@@ -170,6 +170,7 @@ const histList = document.getElementById('histList');
 const histCount = document.getElementById('histCount');
 
 let currentItem = null;
+let downloadServerReady = false;
 
 function setStatus(msg, type = '') {
   statusEl.textContent = msg;
@@ -228,6 +229,26 @@ function playItem(item) {
   setStatus('מנגן עכשיו...', 'ok');
 }
 
+function openExternalFallback(item) {
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`;
+  navigator.clipboard?.writeText(watchUrl).catch(() => {});
+  window.open(watchUrl, '_blank', 'noopener');
+}
+
+async function probeDownloadServer() {
+  try {
+    const res = await fetch('/api/download?probe=1');
+    const data = await res.json();
+    downloadServerReady = Boolean(data.hasServer);
+  } catch {
+    downloadServerReady = false;
+  }
+  if (!downloadServerReady) {
+    activeDlBtn.textContent = 'הורדה (ממתין לשרת)';
+    setStatus('מצב תצוגה: הורדת MP3 תפעל ברגע שנחבר שרת DOWNLOAD_API_BASE.');
+  }
+}
+
 async function downloadItem(item) {
   if (!item?.id) {
     setStatus('לא נבחר שיר להורדה.', 'err');
@@ -239,17 +260,23 @@ async function downloadItem(item) {
 
   try {
     const res = await fetch(endpoint, { redirect: 'follow' });
+    if (res.status === 501) {
+      setStatus('אין עדיין שרת הורדה מחובר. פתחתי את השיר ביוטיוב והעתקתי קישור.', 'err');
+      openExternalFallback(item);
+      return;
+    }
+
     const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
     if (!res.ok) {
-      const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
-      setStatus(data.error || `השרת החזיר ${res.status}. ודא ש-DOWNLOAD_API_BASE מוגדר ב-Vercel.`, 'err');
+      setStatus(data.error || `השרת החזיר ${res.status}.`, 'err');
       return;
     }
     if (contentType.includes('application/json')) {
-      const data = await res.json().catch(() => ({}));
       setStatus(data.error || 'השרת לא החזיר קובץ שמע.', 'err');
       return;
     }
+
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -331,34 +358,7 @@ searchForm.addEventListener('submit', async (e) => {
 });
 
 renderHist();
+probeDownloadServer();
 </script>
 </body>
 </html>
-let downloadServerReady = false;
-
-async function probeDownloadServer() {
-  try {
-    const res = await fetch('/api/download?probe=1');
-    const data = await res.json();
-    downloadServerReady = Boolean(data.hasServer);
-  } catch {
-    downloadServerReady = false;
-  }
-  if (!downloadServerReady) {
-    activeDlBtn.textContent = 'הורדה (ממתין לשרת)';
-    setStatus('מצב תצוגה: הורדת MP3 תפעל ברגע שנחבר שרת DOWNLOAD_API_BASE.');
-  }
-}
-
-function openExternalFallback(item) {
-  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`;
-  navigator.clipboard?.writeText(watchUrl).catch(() => {});
-  window.open(watchUrl, '_blank', 'noopener');
-}
-
-probeDownloadServer();
-if (res.status === 501) {
-  setStatus('אין עדיין שרת הורדה מחובר. פתחתי את השיר ביוטיוב והעתקתי קישור.', 'err');
-  openExternalFallback(item);
-  return;
-}
