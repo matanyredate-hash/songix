@@ -32,8 +32,8 @@ button{border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight
 <section class="panel download">
 <h2>הורדת קובץ שמע</h2>
 <p>אפשר לשמור כאן קובץ שמע שיש לך הרשאה להוריד, באמצעות קישור ישיר לקובץ MP3 או לקובץ שמע אחר.</p>
-<form class="urlbox" id="downloadForm"><input id="downloadUrl" type="url" placeholder="קישור ישיר לקובץ שמע" required><button>פתיחת קובץ להורדה</button></form>
-<div class="note">ההורדה תלויה בכך שהקישור מפנה ישירות לקובץ וששרת המקור מאפשר הורדה.</div>
+<form class="urlbox" id="downloadForm"><input id="downloadUrl" type="url" placeholder="הדבק קישור ישיר לקובץ MP3 או שמע" required><button id="downloadButton">הורדה למחשב</button></form>
+<div class="note" id="downloadStatus" aria-live="polite">יש להזין קישור לקובץ שמע עצמו, לא קישור לסרטון YouTube. ההורדה תתבצע אם שרת המקור מאפשר גישה לקובץ.</div>
 </section>
 </main>
 <script>
@@ -41,6 +41,27 @@ const form=document.getElementById('searchForm'), query=document.getElementById(
 function play(item){playingTitle.textContent=item.title;player.src='https://www.youtube.com/embed/'+encodeURIComponent(item.id)+'?autoplay=1&rel=0';window.scrollTo({top:document.querySelector('.player').offsetTop-20,behavior:'smooth'});}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 form.addEventListener('submit',async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;searchButton.disabled=true;statusEl.textContent='מחפש...';results.replaceChildren();try{const response=await fetch('/api/search?q='+encodeURIComponent(q));const data=await response.json();if(!response.ok)throw new Error(data.error||'החיפוש נכשל');if(!data.items?.length){statusEl.textContent='לא נמצאו תוצאות';return;}statusEl.textContent='נמצאו '+data.items.length+' תוצאות';for(const item of data.items){const row=document.createElement('button');row.type='button';row.className='song';row.style.cssText='width:100%;text-align:right;background:white;color:inherit;border-radius:0;padding:12px 0';row.innerHTML='<img src="'+safeText(item.thumbnail)+'" alt=""><span class="songinfo"><span class="songtitle">'+safeText(item.title)+'</span><span class="channel">'+safeText(item.channelTitle)+'</span></span><span class="play">נגן</span>';row.addEventListener('click',()=>play(item));results.appendChild(row);}}catch(err){statusEl.textContent=err.message||'אירעה שגיאה בחיפוש';}finally{searchButton.disabled=false;}});
-document.getElementById('downloadForm').addEventListener('submit',e=>{e.preventDefault();const raw=document.getElementById('downloadUrl').value.trim();let url;try{url=new URL(raw);}catch{return;}if(!['https:','http:'].includes(url.protocol)){return;}const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.download='';document.body.appendChild(a);a.click();a.remove();});
+const downloadForm=document.getElementById('downloadForm'),downloadUrl=document.getElementById('downloadUrl'),downloadButton=document.getElementById('downloadButton'),downloadStatus=document.getElementById('downloadStatus');
+downloadForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ let url;try{url=new URL(downloadUrl.value.trim());}catch{downloadStatus.textContent='הקישור אינו תקין.';return;}
+ if(!['https:','http:'].includes(url.protocol)){downloadStatus.textContent='אפשר להשתמש רק בקישור HTTPS או HTTP.';return;}
+ if(/(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$|(^|\\.)youtube-nocookie\\.com$/.test(url.hostname)){downloadStatus.textContent='זה קישור לנגן YouTube ולא קישור לקובץ שמע. כאן אי אפשר להוריד מתוך קישור לסרטון.';return;}
+ downloadButton.disabled=true;downloadStatus.textContent='בודק ומוריד את קובץ השמע...';
+ try{
+  const response=await fetch(url.href,{mode:'cors'});
+  if(!response.ok)throw new Error('שרת המקור החזיר שגיאה '+response.status);
+  const blob=await response.blob();
+  const type=(response.headers.get('content-type')||blob.type||'').toLowerCase();
+  if(!type.startsWith('audio/')&&!/\\.(mp3|m4a|aac|wav|ogg|opus|flac)(\\?|$)/i.test(url.pathname+url.search))throw new Error('הקישור לא החזיר קובץ שמע.');
+  const objectUrl=URL.createObjectURL(blob),a=document.createElement('a');
+  const ext=(url.pathname.match(/\\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i)||[])[1]||'mp3';
+  a.href=objectUrl;a.download='songix-audio.'+ext;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+  downloadStatus.textContent='ההורדה התחילה.';
+ }catch(err){
+  downloadStatus.textContent=err instanceof TypeError?'האתר שממנו מגיע הקובץ לא מאפשר הורדה ישירה מהדפדפן (CORS). צריך קישור הורדה שהמקור מתיר לגשת אליו.':(err.message||'ההורדה נכשלה.');
+ }finally{downloadButton.disabled=false;}
+});
 </script>
 </body></html>
