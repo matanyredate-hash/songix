@@ -3,192 +3,334 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0f19">
-<title>SONGIX</title>
+<meta name="theme-color" content="#070a12">
+<title>SONGIX — Music Studio</title>
 <style>
-:root{--bg:#0b0f19;--card:#12192b;--line:#222e4d;--txt:#eef2ff;--muted:#8fa0c9;--accent:#4f7cff;--ok:#16a34a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Arial,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:36px 16px 64px}
-.logo{font-weight:900;font-size:26px;letter-spacing:2px;direction:ltr;margin-bottom:16px}
-.logo span{color:var(--accent)}
-.search-wrap{position:relative}
-.search{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
-.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font-size:16px;padding:10px 12px;outline:none}
-.search button{border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;padding:0 20px;cursor:pointer}
-.search button:disabled{opacity:.5}
-.popover{
-  display:none;position:absolute;inset-inline:0;top:calc(100% + 8px);z-index:30;
-  background:var(--card);border:1px solid var(--line);border-radius:14px;
-  max-height:420px;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.55)
+:root{
+  --bg:#070a12;
+  --panel:#0e1424;
+  --panel-2:#151e35;
+  --line:rgba(148,163,255,.16);
+  --txt:#f4f7ff;
+  --muted:#8d9bc2;
+  --accent:#6366f1;
+  --accent-2:#22d3ee;
+  --ok:#10b981;
+  --err:#ef4444;
 }
-.popover.open{display:block}
-.pop-status{padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.pop-close{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:15px}
-.item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid rgba(34,46,77,.6)}
-.item:last-child{border-bottom:0}
-.item img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#070a12;flex-shrink:0}
-.meta{flex:1;min-width:0}
-.title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.actions{display:flex;gap:6px;flex-shrink:0}
-.btn-play,.btn-dl{border:0;border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;color:#fff}
-.btn-play{background:var(--accent)}
-.btn-dl{background:var(--ok)}
-.player-card{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:none}
-.player-card.open{display:block}
-.now{font-weight:700;font-size:15px;margin-bottom:10px}
-.frame{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{
+  background:
+    radial-gradient(900px 380px at 80% -10%, rgba(99,102,241,.28), transparent 60%),
+    radial-gradient(650px 340px at 15% 0%, rgba(34,211,238,.14), transparent 55%),
+    var(--bg);
+}
+.app{max-width:1080px;margin:0 auto;padding:24px 18px 72px}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 20px;border-radius:18px;background:rgba(14,20,36,.85);
+  border:1px solid var(--line);backdrop-filter:blur(12px);margin-bottom:20px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:2px;direction:ltr}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 14px var(--accent-2)}
+.brand em{font-style:normal;color:var(--accent-2)}
+.badge{font-size:12px;color:var(--muted);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+
+.search-zone{position:relative;margin-bottom:22px}
+.search-box{
+  display:flex;gap:10px;padding:8px;border-radius:18px;
+  background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 18px 45px rgba(0,0,0,.45);
+}
+.search-box input{
+  flex:1;min-width:0;border:0;background:transparent;color:var(--txt);
+  font-size:16px;padding:12px 14px;outline:none;
+}
+.search-box input::placeholder{color:#65739b}
+.btn{border:0;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;transition:.14s;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-search{background:linear-gradient(135deg,var(--accent),#4f46e5);padding:0 24px}
+.btn-search:hover{filter:brightness(1.08)}
+.btn-play{background:#3b82f6;padding:8px 13px;font-size:13px}
+.btn-dl{background:var(--ok);padding:8px 13px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.dropdown{
+  display:none;position:absolute;inset-inline:0;top:calc(100% + 8px);z-index:40;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  max-height:460px;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+.dropdown.open{display:block}
+.drop-head{
+  position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;
+  padding:11px 16px;background:rgba(14,20,36,.96);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)
+}
+.drop-close{background:rgba(255,255,255,.07);border:0;color:var(--txt);border-radius:8px;padding:4px 10px;cursor:pointer}
+.row{
+  display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;align-items:center;
+  padding:11px 16px;border-bottom:1px solid rgba(148,163,255,.08);
+}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel-2)}
+.row img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#070a12}
+.row-title{font-weight:700;font-size:14px;line-height:1.35}
+.row-sub{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-actions{display:flex;gap:7px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-weight:750;font-size:15px}
+.frame{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05070d;border:1px solid var(--line)}
 .frame iframe{width:100%;height:100%;border:0}
-.toast{margin-top:10px;font-size:13px;color:var(--muted);min-height:18px}
-@media(max-width:560px){
-  .item{flex-wrap:wrap}
-  .actions{width:100%;justify-content:flex-end}
+.now-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.now-name{font-size:14px;font-weight:700;color:var(--txt)}
+.status{margin-top:10px;font-size:13px;color:var(--muted);min-height:18px}
+.status.err{color:#fca5a5}
+.status.ok{color:#6ee7b7}
+.hist{display:grid;gap:8px}
+.hist-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(148,163,255,.08);font-size:13px
+}
+.hist-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:600px){
+  .search-box{flex-direction:column}
+  .btn-search{height:46px}
+  .row{grid-template-columns:82px minmax(0,1fr)}
+  .row img{width:82px}
+  .row-actions{grid-column:1/-1;justify-content:flex-end}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="logo">SONG<span>IX</span></div>
+<div class="app">
+  <header>
+    <div class="brand"><span class="pulse"></span>SONG<em>IX</em></div>
+    <div class="badge">חיפוש · נגן · הורדה</div>
+  </header>
 
-  <div class="search-wrap" id="searchWrap">
-    <form class="search" id="searchForm">
-      <input id="q" type="search" placeholder="חפש שיר או אמן..." autocomplete="off" required>
-      <button id="searchBtn">חיפוש</button>
+  <div class="search-zone" id="searchZone">
+    <form class="search-box" id="searchForm">
+      <input id="q" type="search" placeholder="חפש שיר, אמן או גרסה..." autocomplete="off" required>
+      <button class="btn btn-search" id="searchBtn">חיפוש</button>
     </form>
-    <div class="popover" id="popover" role="listbox" aria-live="polite">
-      <div class="pop-status">
-        <span id="popStatus">מחפש...</span>
-        <button class="pop-close" id="popClose" type="button" aria-label="סגור">✕</button>
+    <div class="dropdown" id="dropdown" role="listbox" aria-live="polite">
+      <div class="drop-head">
+        <span id="dropStatus">מחפש...</span>
+        <button class="drop-close" id="dropClose" type="button">סגור</button>
       </div>
-      <div id="list"></div>
+      <div id="results"></div>
     </div>
   </div>
 
-  <div class="player-card" id="playerCard">
-    <div class="now" id="nowTitle"></div>
-    <div class="frame">
-      <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen src="about:blank"></iframe>
-    </div>
-  </div>
+  <div class="grid">
+    <section class="card">
+      <div class="card-title">
+        <span>נגן פעיל</span>
+        <span class="badge" id="activeId">מוכן</span>
+      </div>
+      <div class="frame">
+        <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen src="about:blank"></iframe>
+      </div>
+      <div class="now-bar">
+        <div class="now-name" id="nowTitle">בחר שיר מהחיפוש כדי לנגן או להוריד</div>
+        <button class="btn btn-dl" id="activeDlBtn" type="button" disabled>הורד שיר נוכחי</button>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
 
-  <div class="toast" id="toast" aria-live="polite"></div>
+    <aside class="card">
+      <div class="card-title">
+        <span>היסטוריה אחרונה</span>
+        <span class="badge" id="histCount">0</span>
+      </div>
+      <div class="hist" id="histList"></div>
+    </aside>
+  </div>
 </div>
 
 <script>
-const form = document.getElementById('searchForm');
+const HIST_KEY = 'songix_hist_v2';
+const searchZone = document.getElementById('searchZone');
+const searchForm = document.getElementById('searchForm');
 const qInput = document.getElementById('q');
 const searchBtn = document.getElementById('searchBtn');
-const popover = document.getElementById('popover');
-const popStatus = document.getElementById('popStatus');
-const popClose = document.getElementById('popClose');
-const listEl = document.getElementById('list');
-const playerCard = document.getElementById('playerCard');
-const nowTitle = document.getElementById('nowTitle');
+const dropdown = document.getElementById('dropdown');
+const dropStatus = document.getElementById('dropStatus');
+const dropClose = document.getElementById('dropClose');
+const resultsEl = document.getElementById('results');
 const ytFrame = document.getElementById('ytFrame');
-const toast = document.getElementById('toast');
+const nowTitle = document.getElementById('nowTitle');
+const activeId = document.getElementById('activeId');
+const activeDlBtn = document.getElementById('activeDlBtn');
+const statusEl = document.getElementById('status');
+const histList = document.getElementById('histList');
+const histCount = document.getElementById('histCount');
 
-function closePopover() { popover.classList.remove('open'); }
-popClose.addEventListener('click', closePopover);
-document.addEventListener('click', (e) => {
-  if (!document.getElementById('searchWrap').contains(e.target)) closePopover();
-});
+let currentItem = null;
 
-function playSong(item) {
-  closePopover();
-  nowTitle.textContent = item.title || '';
-  ytFrame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(item.id) + '?autoplay=1&rel=0';
-  playerCard.classList.add('open');
-  toast.textContent = '';
+function setStatus(msg, type = '') {
+  statusEl.textContent = msg;
+  statusEl.className = 'status' + (type ? ' ' + type : '');
 }
 
-async function downloadSong(item) {
-  closePopover();
-  toast.textContent = 'מבקש הורדה עבור: ' + (item.title || item.id) + '...';
-  const endpoint = '/api/download?id=' + encodeURIComponent(item.id) + '&title=' + encodeURIComponent(item.title || 'song');
+function closeDrop() { dropdown.classList.remove('open'); }
+dropClose.addEventListener('click', closeDrop);
+document.addEventListener('click', (e) => {
+  if (!searchZone.contains(e.target)) closeDrop();
+});
+
+function loadHist() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); }
+  catch { return []; }
+}
+function pushHist(item) {
+  const next = [item, ...loadHist().filter(x => x.id !== item.id)].slice(0, 12);
+  localStorage.setItem(HIST_KEY, JSON.stringify(next));
+  renderHist();
+}
+function renderHist() {
+  const items = loadHist();
+  histCount.textContent = String(items.length);
+  histList.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'status';
+    empty.textContent = 'אין עדיין שירים בהיסטוריה.';
+    histList.appendChild(empty);
+    return;
+  }
+  for (const item of items) {
+    const row = document.createElement('div');
+    row.className = 'hist-item';
+    const label = document.createElement('span');
+    label.textContent = item.title;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-play';
+    btn.textContent = 'נגן';
+    btn.onclick = () => playItem(item);
+    row.append(label, btn);
+    histList.appendChild(row);
+  }
+}
+
+function playItem(item) {
+  currentItem = item;
+  closeDrop();
+  nowTitle.textContent = item.title || item.id;
+  activeId.textContent = item.id;
+  activeDlBtn.disabled = false;
+  ytFrame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(item.id) + '?autoplay=1&rel=0';
+  pushHist(item);
+  setStatus('מנגן עכשיו...', 'ok');
+}
+
+async function downloadItem(item) {
+  if (!item?.id) {
+    setStatus('לא נבחר שיר להורדה.', 'err');
+    return;
+  }
+  closeDrop();
+  const endpoint = `/api/download?id=${encodeURIComponent(item.id)}&title=${encodeURIComponent(item.title || item.id)}`;
+  setStatus(`מבקש הורדה עבור: ${item.title || item.id}...`);
+
   try {
-    const res = await fetch(endpoint);
+    const res = await fetch(endpoint, { redirect: 'follow' });
+    const contentType = res.headers.get('content-type') || '';
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      toast.textContent = err.error || 'השרת ב־Vercel לא תומך בהורדה ישירה מיוטיוב (צריך שרת חיצוני).';
+      const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
+      setStatus(data.error || `השרת החזיר ${res.status}. ודא ש-DOWNLOAD_API_BASE מוגדר ב-Vercel.`, 'err');
+      return;
+    }
+    if (contentType.includes('application/json')) {
+      const data = await res.json().catch(() => ({}));
+      setStatus(data.error || 'השרת לא החזיר קובץ שמע.', 'err');
       return;
     }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = (item.title || 'song').replace(/[\\/:*?"<>|]/g, '_') + '.mp3';
+    a.download = (item.title || item.id).replace(/[\\/:*?"<>|]/g, '_') + '.mp3';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast.textContent = 'ההורדה התחילה.';
+    setStatus('ההורדה התחילה.', 'ok');
   } catch {
-    toast.textContent = 'ההורדה נכשלה (אין נקודת קצה פעילה ב־Vercel להורדה מיוטיוב).';
+    setStatus('שגיאת רשת בהורדה. בדוק את נקודת הקצה /api/download.', 'err');
   }
 }
 
-form.addEventListener('submit', async (e) => {
+activeDlBtn.addEventListener('click', () => downloadItem(currentItem));
+
+searchForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const q = qInput.value.trim();
   if (!q) return;
   searchBtn.disabled = true;
-  listEl.replaceChildren();
-  popStatus.textContent = 'מחפש...';
-  popover.classList.add('open');
+  resultsEl.replaceChildren();
+  dropStatus.textContent = 'מחפש...';
+  dropdown.classList.add('open');
+
   try {
     const res = await fetch('/api/search?q=' + encodeURIComponent(q));
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'החיפוש נכשל');
     const items = data.items || [];
     if (!items.length) {
-      popStatus.textContent = 'אין תוצאות';
+      dropStatus.textContent = 'לא נמצאו תוצאות';
       return;
     }
-    popStatus.textContent = items.length + ' תוצאות';
+    dropStatus.textContent = `${items.length} תוצאות — בחר נגן או הורד`;
     for (const item of items) {
       const row = document.createElement('div');
-      row.className = 'item';
+      row.className = 'row';
 
       const img = document.createElement('img');
       img.src = item.thumbnail || '';
       img.alt = '';
       img.loading = 'lazy';
+      img.onerror = () => { img.style.visibility = 'hidden'; };
 
-      const meta = document.createElement('div');
-      meta.className = 'meta';
+      const info = document.createElement('div');
       const title = document.createElement('div');
-      title.className = 'title';
+      title.className = 'row-title';
       title.textContent = item.title || '';
       const sub = document.createElement('div');
-      sub.className = 'sub';
+      sub.className = 'row-sub';
       sub.textContent = item.channelTitle || '';
-      meta.append(title, sub);
+      info.append(title, sub);
 
       const actions = document.createElement('div');
-      actions.className = 'actions';
+      actions.className = 'row-actions';
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
-      playBtn.className = 'btn-play';
+      playBtn.className = 'btn btn-play';
       playBtn.textContent = 'נגן';
-      playBtn.onclick = () => playSong(item);
+      playBtn.onclick = () => playItem(item);
 
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.className = 'btn-dl';
+      dlBtn.className = 'btn btn-dl';
       dlBtn.textContent = 'הורד';
-      dlBtn.onclick = () => downloadSong(item);
+      dlBtn.onclick = () => downloadItem(item);
 
       actions.append(playBtn, dlBtn);
-      row.append(img, meta, actions);
-      listEl.appendChild(row);
+      row.append(img, info, actions);
+      resultsEl.appendChild(row);
     }
   } catch (err) {
-    popStatus.textContent = err.message || 'שגיאה בחיפוש';
+    dropStatus.textContent = err.message || 'שגיאה בחיפוש';
   } finally {
     searchBtn.disabled = false;
   }
 });
+
+renderHist();
 </script>
 </body>
 </html>
