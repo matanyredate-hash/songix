@@ -334,3 +334,26 @@ renderHist();
 </script>
 </body>
 </html>
+let downloadServerReady = false;
+
+async function probeDownloadServer() {
+  try {
+    const res = await fetch('/api/download?probe=1');
+    const data = await res.json();
+    downloadServerReady = Boolean(data.hasServer);
+  } catch {
+    downloadServerReady = false;
+  }
+  if (!downloadServerReady) {
+    activeDlBtn.textContent = 'הורדה (ממתין לשרת)';
+    setStatus('מצב תצוגה: הורדת MP3 תפעל ברגע שנחבר שרת DOWNLOAD_API_BASE.');
+  }
+}
+
+function openExternalFallback(item) {
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`;
+  navigator.clipboard?.writeText(watchUrl).catch(() => {});
+  window.open(watchUrl, '_blank', 'noopener');
+}
+
+probeDownloadServer();
