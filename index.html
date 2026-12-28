@@ -1,67 +1,256 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b36"><title>SONGIX — מוזיקה במקום אחד</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b36">
+<title>SONGIX — מוזיקה במקום אחד</title>
 <style>
 :root{color-scheme:light;--navy:#101b36;--blue:#315bea;--line:#e1e6f2;--muted:#69748c}
-*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#17213a;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fc;color:#17213a;font-family:Arial,Helvetica,sans-serif}
 header{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px)}
 .brand{font-size:28px;font-weight:800;letter-spacing:-1px;direction:ltr}.brand em{font-style:normal;color:#91aaff}
-nav{color:#dce3f4;font-size:14px}.hero{background:linear-gradient(115deg,#101b36,#172c58);color:#fff;padding:52px 20px 82px;text-align:center}
-h1{font-size:40px;margin:0 0 12px}.hero p{font-size:18px;color:#c5cee1;margin:0}
-main{max-width:1000px;margin:-42px auto 60px;padding:0 20px;position:relative}
+nav{color:#dce3f4;font-size:14px}
+.hero{background:linear-gradient(115deg,#101b36,#172c58);color:#fff;padding:48px 20px 76px;text-align:center}
+h1{font-size:38px;margin:0 0 10px}.hero p{font-size:17px;color:#c5cee1;margin:0}
+main{max-width:1000px;margin:-40px auto 60px;padding:0 20px;position:relative}
 .panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px #14264a12;overflow:hidden;margin-bottom:18px}
-.search{display:flex;gap:10px;padding:22px}.search input,.urlbox input{flex:1;min-width:0;border:1px solid #d7deec;border-radius:11px;padding:14px 16px;font-size:16px;outline:none}.search input:focus,.urlbox input:focus{border-color:var(--blue)}
-button{border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:0 24px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-.results{padding:0 22px 18px}.status{color:var(--muted);padding:4px 0 14px;font-size:14px}.song{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.song img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#edf0f6}.songinfo{flex:1;min-width:0}.songtitle{font-weight:700;margin-bottom:6px}.channel{font-size:13px;color:var(--muted)}.play{padding:10px 17px}
-.player{padding:20px}.player h2,.download h2{font-size:18px;margin:0 0 14px}.frame{position:relative;width:100%;aspect-ratio:16/9;background:#101b36;border-radius:12px;overflow:hidden}.frame iframe{width:100%;height:100%;border:0}
-.download{padding:22px}.download p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px}.urlbox{display:flex;gap:10px}.urlbox button{min-height:48px}.note{font-size:12px;color:var(--muted);margin-top:10px}
-@media(max-width:600px){h1{font-size:31px}.search,.urlbox{flex-direction:column}.search button,.urlbox button{height:48px}.song img{width:88px}.play{padding:9px 12px}}
+.search,.urlbox{display:flex;gap:10px}
+.search{padding:20px}
+.search input,.urlbox input{flex:1;min-width:0;border:1px solid #d7deec;border-radius:11px;padding:14px 16px;font-size:16px;outline:none}
+.search input:focus,.urlbox input:focus{border-color:var(--blue)}
+button{border:0;border-radius:11px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;padding:0 20px;cursor:pointer}
+button.secondary{background:#eef2fb;color:#17213a}
+button:disabled{opacity:.55;cursor:wait}
+.results{padding:0 20px 18px}
+.status{color:var(--muted);padding:4px 0 12px;font-size:14px}
+.song{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.song img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:#edf0f6}
+.songinfo{flex:1;min-width:0;text-align:right}
+.songtitle{font-weight:700;margin-bottom:5px}
+.channel{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.play,.fav{padding:10px 14px;font-size:14px}
+.player,.saved,.download{padding:20px}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h2{font-size:18px;margin:0}
+.frame{position:relative;width:100%;aspect-ratio:16/9;background:#101b36;border-radius:12px;overflow:hidden}
+.frame iframe{width:100%;height:100%;border:0}
+.saved-list{display:grid;gap:8px;margin-top:12px}
+.saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbfe}
+.saved-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.download p{color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 14px}
+.urlbox button{min-height:48px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){
+  h1{font-size:30px}
+  .search,.urlbox{flex-direction:column}
+  .search button,.urlbox button{height:48px}
+  .song{flex-wrap:wrap}
+  .song img{width:92px}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">SONG<em>IX</em></div><nav>חיפוש · ניגון · הורדה</nav></header>
-<section class="hero"><h1>כל המוזיקה במקום אחד</h1><p>מחפשים שיר, בוחרים תוצאה ומאזינים</p></section>
+<header><div class="brand">SONG<em>IX</em></div><nav>חיפוש · נגן · שמירה · הורדה</nav></header>
+<section class="hero"><h1>כל המוזיקה במקום אחד</h1><p>מחפשים שיר, מנגנים ושומרים לרשימה</p></section>
 <main>
-<section class="panel">
-<form class="search" id="searchForm"><input id="query" type="search" placeholder="שם השיר או האמן..." autocomplete="off" required><button id="searchButton">חיפוש</button></form>
-<div class="results"><div class="status" id="status" aria-live="polite">אפשר להתחיל לחפש שיר או אמן</div><div id="results"></div></div>
-</section>
-<section class="panel player"><h2 id="playingTitle">נגן</h2><div class="frame"><iframe id="player" title="נגן YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen src="about:blank"></iframe></div></section>
-<section class="panel download">
-<h2>הורדת קובץ שמע</h2>
-<p>אפשר לשמור כאן קובץ שמע שיש לך הרשאה להוריד, באמצעות קישור ישיר לקובץ MP3 או לקובץ שמע אחר.</p>
-<form class="urlbox" id="downloadForm"><input id="downloadUrl" type="url" placeholder="הדבק קישור ישיר לקובץ MP3 או שמע" required><button id="downloadButton">הורדה למחשב</button></form>
-<div class="note" id="downloadStatus" aria-live="polite">יש להזין קישור לקובץ שמע עצמו, לא קישור לסרטון YouTube. ההורדה תתבצע אם שרת המקור מאפשר גישה לקובץ.</div>
-</section>
+  <section class="panel">
+    <form class="search" id="searchForm">
+      <input id="query" type="search" placeholder="שם השיר או האמן..." autocomplete="off" required>
+      <button id="searchButton">חיפוש</button>
+    </form>
+    <div class="results">
+      <div class="status" id="status" aria-live="polite">אפשר להתחיל לחפש שיר או אמן</div>
+      <div id="results"></div>
+    </div>
+  </section>
+
+  <section class="panel player" id="playerSection">
+    <div class="player-head">
+      <h2 id="playingTitle">נגן</h2>
+      <div class="actions">
+        <a id="ytLink" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;background:#eef2fb;color:#17213a;padding:9px 14px;border-radius:10px;font-weight:700;font-size:14px">פתח ביוטיוב</a>
+      </div>
+    </div>
+    <div class="frame">
+      <iframe id="player" title="נגן YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen src="about:blank"></iframe>
+    </div>
+  </section>
+
+  <section class="panel saved">
+    <h2>שירים שמורים</h2>
+    <div class="saved-list" id="savedList"></div>
+  </section>
+
+  <section class="panel download">
+    <h2>הורדת קובץ שמע ישיר</h2>
+    <p>הדבק קישור ישיר לקובץ אודיו (MP3, M4A, WAV וכו') — השרת של האתר ימשוך ויוריד אותו ישירות למחשב כדי לעקוף חסימות דפדפן.</p>
+    <form class="urlbox" id="downloadForm">
+      <input id="downloadUrl" type="url" placeholder="https://example.com/song.mp3" required>
+      <button id="downloadButton">הורדה למחשב</button>
+    </form>
+    <div class="note" id="downloadStatus" aria-live="polite">מיועד לקישורים ישירים לקובץ שמע (לא קישורי YouTube).</div>
+  </section>
 </main>
+
 <script>
-const form=document.getElementById('searchForm'), query=document.getElementById('query'), statusEl=document.getElementById('status'), results=document.getElementById('results'), searchButton=document.getElementById('searchButton'), player=document.getElementById('player'), playingTitle=document.getElementById('playingTitle');
-function play(item){playingTitle.textContent=item.title;player.src='https://www.youtube.com/embed/'+encodeURIComponent(item.id)+'?autoplay=1&rel=0';window.scrollTo({top:document.querySelector('.player').offsetTop-20,behavior:'smooth'});}
-function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-form.addEventListener('submit',async e=>{e.preventDefault();const q=query.value.trim();if(!q)return;searchButton.disabled=true;statusEl.textContent='מחפש...';results.replaceChildren();try{const response=await fetch('/api/search?q='+encodeURIComponent(q));const data=await response.json();if(!response.ok)throw new Error(data.error||'החיפוש נכשל');if(!data.items?.length){statusEl.textContent='לא נמצאו תוצאות';return;}statusEl.textContent='נמצאו '+data.items.length+' תוצאות';for(const item of data.items){const row=document.createElement('button');row.type='button';row.className='song';row.style.cssText='width:100%;text-align:right;background:white;color:inherit;border-radius:0;padding:12px 0';row.innerHTML='<img src="'+safeText(item.thumbnail)+'" alt=""><span class="songinfo"><span class="songtitle">'+safeText(item.title)+'</span><span class="channel">'+safeText(item.channelTitle)+'</span></span><span class="play">נגן</span>';row.addEventListener('click',()=>play(item));results.appendChild(row);}}catch(err){statusEl.textContent=err.message||'אירעה שגיאה בחיפוש';}finally{searchButton.disabled=false;}});
-const downloadForm=document.getElementById('downloadForm'),downloadUrl=document.getElementById('downloadUrl'),downloadButton=document.getElementById('downloadButton'),downloadStatus=document.getElementById('downloadStatus');
-downloadForm.addEventListener('submit',async e=>{
- e.preventDefault();
- let url;try{url=new URL(downloadUrl.value.trim());}catch{downloadStatus.textContent='הקישור אינו תקין.';return;}
- if(!['https:','http:'].includes(url.protocol)){downloadStatus.textContent='אפשר להשתמש רק בקישור HTTPS או HTTP.';return;}
- if(/(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$|(^|\\.)youtube-nocookie\\.com$/.test(url.hostname)){downloadStatus.textContent='זה קישור לנגן YouTube ולא קישור לקובץ שמע. כאן אי אפשר להוריד מתוך קישור לסרטון.';return;}
- downloadButton.disabled=true;downloadStatus.textContent='בודק ומוריד את קובץ השמע...';
- try{
-  const response=await fetch(url.href,{mode:'cors'});
-  if(!response.ok)throw new Error('שרת המקור החזיר שגיאה '+response.status);
-  const blob=await response.blob();
-  const type=(response.headers.get('content-type')||blob.type||'').toLowerCase();
-  if(!type.startsWith('audio/')&&!/\\.(mp3|m4a|aac|wav|ogg|opus|flac)(\\?|$)/i.test(url.pathname+url.search))throw new Error('הקישור לא החזיר קובץ שמע.');
-  const objectUrl=URL.createObjectURL(blob),a=document.createElement('a');
-  const ext=(url.pathname.match(/\\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i)||[])[1]||'mp3';
-  a.href=objectUrl;a.download='songix-audio.'+ext;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
-  downloadStatus.textContent='ההורדה התחילה.';
- }catch(err){
-  downloadStatus.textContent=err instanceof TypeError?'האתר שממנו מגיע הקובץ לא מאפשר הורדה ישירה מהדפדפן (CORS). צריך קישור הורדה שהמקור מתיר לגשת אליו.':(err.message||'ההורדה נכשלה.');
- }finally{downloadButton.disabled=false;}
+const STORAGE_KEY = 'songix_favorites_v1';
+const form = document.getElementById('searchForm');
+const queryInput = document.getElementById('query');
+const statusEl = document.getElementById('status');
+const resultsEl = document.getElementById('results');
+const searchButton = document.getElementById('searchButton');
+const player = document.getElementById('player');
+const playingTitle = document.getElementById('playingTitle');
+const playerSection = document.getElementById('playerSection');
+const ytLink = document.getElementById('ytLink');
+const savedList = document.getElementById('savedList');
+
+function loadFavorites() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveFavorites(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+}
+function renderFavorites() {
+  const list = loadFavorites();
+  savedList.replaceChildren();
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'status';
+    empty.textContent = 'אין עדיין שירים שמורים.';
+    savedList.appendChild(empty);
+    return;
+  }
+  for (const item of list) {
+    const row = document.createElement('div');
+    row.className = 'saved-item';
+    const title = document.createElement('span');
+    title.textContent = item.title;
+    const btns = document.createElement('div');
+    btns.className = 'actions';
+    const playBtn = document.createElement('button');
+    playBtn.className = 'play';
+    playBtn.textContent = 'נגן';
+    playBtn.onclick = () => play(item);
+    const delBtn = document.createElement('button');
+    delBtn.className = 'secondary fav';
+    delBtn.textContent = 'הסר';
+    delBtn.onclick = () => {
+      saveFavorites(loadFavorites().filter(x => x.id !== item.id));
+      renderFavorites();
+    };
+    btns.append(playBtn, delBtn);
+    row.append(title, btns);
+    savedList.appendChild(row);
+  }
+}
+
+function play(item) {
+  playingTitle.textContent = item.title || 'נגן';
+  player.src = 'https://www.youtube.com/embed/' + encodeURIComponent(item.id) + '?autoplay=1&rel=0';
+  ytLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.id);
+  ytLink.style.display = 'inline-block';
+  playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = queryInput.value.trim();
+  if (!q) return;
+  searchButton.disabled = true;
+  statusEl.textContent = 'מחפש...';
+  resultsEl.replaceChildren();
+  try {
+    const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'החיפוש נכשל');
+    const items = data.items || [];
+    if (!items.length) {
+      statusEl.textContent = 'לא נמצאו תוצאות';
+      return;
+    }
+    statusEl.textContent = `נמצאו ${items.length} תוצאות`;
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'song';
+
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = item.title || '';
+      img.src = item.thumbnail || '';
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+
+      const info = document.createElement('div');
+      info.className = 'songinfo';
+      const title = document.createElement('div');
+      title.className = 'songtitle';
+      title.textContent = item.title || '';
+      const ch = document.createElement('div');
+      ch.className = 'channel';
+      ch.textContent = item.channelTitle || '';
+      info.append(title, ch);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const playBtn = document.createElement('button');
+      playBtn.className = 'play';
+      playBtn.textContent = 'נגן';
+      playBtn.onclick = () => play(item);
+
+      const favBtn = document.createElement('button');
+      favBtn.className = 'secondary fav';
+      favBtn.textContent = 'שמור';
+      favBtn.onclick = () => {
+        const list = loadFavorites();
+        if (!list.some(x => x.id === item.id)) {
+          list.unshift({ id: item.id, title: item.title, channelTitle: item.channelTitle });
+          saveFavorites(list);
+          renderFavorites();
+        }
+      };
+
+      actions.append(playBtn, favBtn);
+      row.append(img, info, actions);
+      resultsEl.appendChild(row);
+    }
+  } catch (err) {
+    statusEl.textContent = err.message || 'אירעה שגיאה בחיפוש';
+  } finally {
+    searchButton.disabled = false;
+  }
 });
+
+const downloadForm = document.getElementById('downloadForm');
+const downloadUrl = document.getElementById('downloadUrl');
+const downloadStatus = document.getElementById('downloadStatus');
+
+downloadForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let url;
+  try { url = new URL(downloadUrl.value.trim()); }
+  catch { downloadStatus.textContent = 'הקישור אינו תקין.'; return; }
+
+  if (!['https:', 'http:'].includes(url.protocol)) {
+    downloadStatus.textContent = 'אפשר להשתמש רק בקישור HTTP או HTTPS.';
+    return;
+  }
+  if (/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)youtube-nocookie\.com$/.test(url.hostname)) {
+    downloadStatus.textContent = 'זה קישור ליוטיוב, לא לקובץ שמע ישיר.';
+    return;
+  }
+
+  const ext = (url.pathname.match(/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i) || [])[1] || 'mp3';
+  const fileName = 'songix-audio.' + ext;
+  downloadStatus.textContent = 'מתחיל הורדה דרך השרת...';
+  window.location.href = `/api/download?url=${encodeURIComponent(url.href)}&name=${encodeURIComponent(fileName)}`;
+});
+
+renderFavorites();
 </script>
-</body></html>
+</body>
+</html>
